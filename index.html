@@ -137,7 +137,7 @@
 
     <!-- WIDOK 2: PLANSZA -->
     <div id="board-view">
-        <h2>Aktualna sytuacja (Cel: 100)</h2>
+        <h2>Aktualna sytuacja (Cel: 50)</h2>
         
         <div class="score-label">
             <span style="color: var(--damy-color);">Damy: <span id="score-damy">0</span></span>
@@ -216,8 +216,8 @@
         updateBoardUI();
         
         // Sprawdź czy ktoś wygrał
-        if (scores.damy >= 100 || scores.panowie >= 100) {
-            let winner = scores.damy >= 100 ? "Damy" : "Dżentelmeni";
+        if (scores.damy >= 50 || scores.panowie >= 50) {
+            let winner = scores.damy >= 50 ? "Damy" : "Dżentelmeni";
             document.getElementById('turn-announcement').innerHTML = `🏆 KONIEC GRY! WYGRYWAJĄ ${winner.toUpperCase()}! 🏆`;
             document.querySelector('#board-view button').style.display = 'none';
         } else {
@@ -234,8 +234,8 @@
         document.getElementById('score-panowie').innerText = scores.panowie;
         
         // Obliczanie pozycji w % (maksymalnie 100%)
-        let posDamy = Math.min(scores.damy, 100);
-        let posPanowie = Math.min(scores.panowie, 100);
+        let posDamy = Math.min(scores.damy, 50)*2 ;
+        let posPanowie = Math.min(scores.panowie, 50)*2 ;
         
         document.getElementById('pawn-damy').style.left = posDamy + '%';
         document.getElementById('pawn-panowie').style.left = posPanowie + '%';
@@ -266,8 +266,34 @@
 
     // Losowanie hasła
     function showNextWord() {
-        let wordList = currentTeam === 'damy' ? availableMensWords : availableWomensWords;
-        
+        function showNextWord() {
+    let wordList;
+
+    if (currentTeam === 'damy') {
+        wordList = availableMensWords;
+
+        if (wordList.length === 0) {
+            availableMensWords = [...haslaMeskie];
+            wordList = availableMensWords;
+        }
+    } else {
+        wordList = availableWomensWords;
+
+        if (wordList.length === 0) {
+            availableWomensWords = [...haslaDamskie];
+            wordList = availableWomensWords;
+        }
+    }
+
+    // Losowanie hasła
+    let randomIndex = Math.floor(Math.random() * wordList.length);
+    let word = wordList[randomIndex];
+
+    // Usunięcie wykorzystanego hasła
+    wordList.splice(randomIndex, 1);
+
+    document.getElementById('word-display').innerText = word;
+        } 
         // Jeśli pula haseł się wyczerpała, zresetuj ją
         if (wordList.length === 0) {
             if(currentTeam === 'damy') {
@@ -299,16 +325,17 @@
 
     // Koniec rundy
     function endTurn() {
-        clearInterval(timerInterval);
-        
-        // Zapisanie punktów
-        scores[currentTeam] += currentRoundScore;
-        alert(`Czas minął! Zdobyte punkty: ${currentRoundScore}`);
-        
-        // Zmiana drużyny na następną
-        currentTeam = currentTeam === 'damy' ? 'dżentelmeni' : 'damy';
-        
-        showBoard();
+    clearInterval(timerInterval);
+
+    // Zapisanie punktów
+    scores[currentTeam] += currentRoundScore;
+
+    alert(`Czas minął! Zdobyte punkty: ${currentRoundScore}`);
+
+    // Zmiana drużyny
+    currentTeam = currentTeam === 'damy' ? 'panowie' : 'damy';
+
+    showBoard();
     }
 
 </script>
