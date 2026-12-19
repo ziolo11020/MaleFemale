@@ -189,12 +189,11 @@
     let currentRoundScore = 0;
     let timerInterval = null;
     let timeLeft = 60;
-    
+
     // Kopie tablic (żeby hasła się nie powtarzały w trakcie gry)
     let availableMensWords = [...haslaMeskie];
     let availableWomensWords = [...haslaDamskie];
 
-    // Zmiana widoków
     function switchView(viewId) {
         document.getElementById('setup-view').classList.remove('active');
         document.getElementById('board-view').classList.remove('active');
@@ -202,7 +201,6 @@
         document.getElementById(viewId).classList.add('active');
     }
 
-    // Wybór drużyny
     function selectTeam(team) {
         currentTeam = team;
         document.getElementById('btn-select-damy').classList.remove('selected');
@@ -211,111 +209,81 @@
         document.getElementById('btn-start-game').disabled = false;
     }
 
-    // Przejście na planszę
     function showBoard() {
         updateBoardUI();
-        
-        // Sprawdź czy ktoś wygrał
+
+        const startTurnBtn = document.querySelector('#board-view .btn-start');
+
         if (scores.damy >= 50 || scores.panowie >= 50) {
-            let winner = scores.damy >= 50 ? "Damy" : "Dżentelmeni";
+            const winner = scores.damy >= 50 ? "Damy" : "Dżentelmeni";
             document.getElementById('turn-announcement').innerHTML = `🏆 KONIEC GRY! WYGRYWAJĄ ${winner.toUpperCase()}! 🏆`;
-            document.querySelector('#board-view button').style.display = 'none';
+            if (startTurnBtn) startTurnBtn.style.display = 'none';
         } else {
-            let teamName = currentTeam === 'damy' ? "👩 Damy" : "👨Dżentelmeni";
+            const teamName = currentTeam === 'damy' ? "👩 Damy" : "👨 Dżentelmeni";
             document.getElementById('turn-announcement').innerText = `Kolej na: ${teamName}`;
+            if (startTurnBtn) startTurnBtn.style.display = '';
         }
-        
+
         switchView('board-view');
     }
 
-    // Aktualizacja planszy
     function updateBoardUI() {
         document.getElementById('score-damy').innerText = scores.damy;
         document.getElementById('score-panowie').innerText = scores.panowie;
-        
-        // Obliczanie pozycji w % (maksymalnie 100%)
-        let posDamy = Math.min(scores.damy, 50)*2 ;
-        let posPanowie = Math.min(scores.panowie, 50)*2 ;
-        
+
+        const posDamy = Math.min(scores.damy, 50) * 2;
+        const posPanowie = Math.min(scores.panowie, 50) * 2;
+
         document.getElementById('pawn-damy').style.left = posDamy + '%';
         document.getElementById('pawn-panowie').style.left = posPanowie + '%';
     }
 
-    // Start Rundy
     function startTurn() {
         currentRoundScore = 0;
         timeLeft = 60;
         document.getElementById('timer').innerText = timeLeft;
-        
-        let teamDisplay = currentTeam === 'damy' ? "Grają Damy 👩 (Zgadują męskie hasła)" : "Grają Panowie 👨 (Zgadują damskie hasła)";
+
+        const teamDisplay = currentTeam === 'damy'
+            ? "Grają Damy 👩 (Zgadują męskie hasła)"
+            : "Grają Panowie 👨 (Zgadują damskie hasła)";
         document.getElementById('current-team-display').innerText = teamDisplay;
-        
+
         showNextWord();
         switchView('game-view');
 
-        // Odliczanie czasu
+        clearInterval(timerInterval);
         timerInterval = setInterval(() => {
             timeLeft--;
             document.getElementById('timer').innerText = timeLeft;
-            
+
             if (timeLeft <= 0) {
                 endTurn();
             }
         }, 1000);
     }
 
-    // Losowanie hasła
     function showNextWord() {
-        function showNextWord() {
-    let wordList;
+        let wordList;
 
-    if (currentTeam === 'damy') {
-        wordList = availableMensWords;
-
-        if (wordList.length === 0) {
-            availableMensWords = [...haslaMeskie];
+        if (currentTeam === 'damy') {
+            if (availableMensWords.length === 0) {
+                availableMensWords = [...haslaMeskie];
+            }
             wordList = availableMensWords;
-        }
-    } else {
-        wordList = availableWomensWords;
-
-        if (wordList.length === 0) {
-            availableWomensWords = [...haslaDamskie];
+        } else {
+            if (availableWomensWords.length === 0) {
+                availableWomensWords = [...haslaDamskie];
+            }
             wordList = availableWomensWords;
         }
-    }
 
-    // Losowanie hasła
-    let randomIndex = Math.floor(Math.random() * wordList.length);
-    let word = wordList[randomIndex];
-
-    // Usunięcie wykorzystanego hasła
-    wordList.splice(randomIndex, 1);
-
-    document.getElementById('word-display').innerText = word;
-        } 
-        // Jeśli pula haseł się wyczerpała, zresetuj ją
-        if (wordList.length === 0) {
-            if(currentTeam === 'damy') {
-                availableMensWords = [...haslaMeskie];
-                wordList = availableMensWords;
-            } else {
-                availableWomensWords = [...haslaDamskie];
-                wordList = availableWomensWords;
-            }
-        }
-
-        // Losowanie
-        let randomIndex = Math.floor(Math.random() * wordList.length);
-        let word = wordList[randomIndex];
-        
-        // Usunięcie wylosowanego hasła z puli
+        const randomIndex = Math.floor(Math.random() * wordList.length);
+        const word = wordList[randomIndex];
         wordList.splice(randomIndex, 1);
-        
+
         document.getElementById('word-display').innerText = word;
     }
 
-    // Obsługa przycisków ✅ i ❌
     function handleAnswer(isCorrect) {
         if (isCorrect) {
             currentRoundScore++;
@@ -323,21 +291,13 @@
         showNextWord();
     }
 
-    // Koniec rundy
     function endTurn() {
-    clearInterval(timerInterval);
+        clearInterval(timerInterval);
 
-    // Zapisanie punktów
-    scores[currentTeam] += currentRoundScore;
+        scores[currentTeam] += currentRoundScore;
+        alert(`Czas minął! Zdobyte punkty: ${currentRoundScore}`);
 
-    alert(`Czas minął! Zdobyte punkty: ${currentRoundScore}`);
-
-    // Zmiana drużyny
-    currentTeam = currentTeam === 'damy' ? 'panowie' : 'damy';
-
-    showBoard();
+        currentTeam = currentTeam === 'damy' ? 'panowie' : 'damy';
+        showBoard();
     }
-
 </script>
-</body>
-</html>
