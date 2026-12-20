@@ -11,7 +11,6 @@
             --panowie-color: #0984e3;
             --panowie-dark: #065a9c;
             --gold: #f1c40f;
-            --gold-dark: #d4ac0d;
             --felt-bg: #1e4d3b;
             --card-bg: #fdf8ee;
             --text-color: #2c241b;
@@ -20,7 +19,6 @@
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--felt-bg);
-            /* Subtelna tekstura stołu/sukna do gier */
             background-image:
                 radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
                 radial-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 1px);
@@ -38,7 +36,6 @@
             max-width: 720px;
             margin: 0 auto;
             background-color: var(--card-bg);
-            /* Lekka faktura papieru / planszy */
             background-image: repeating-linear-gradient(
                 45deg,
                 rgba(139, 105, 65, 0.03) 0px,
@@ -52,11 +49,22 @@
             box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 0 25px rgba(201, 169, 110, 0.25);
         }
 
+        .header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
         h1 {
-            margin-top: 0;
+            margin: 0;
             font-size: 32px;
             color: #4a3518;
             text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+            flex: 1;
+            text-align: left;
         }
 
         /* Widoki */
@@ -83,6 +91,13 @@
         button:active:not(:disabled) {
             transform: translateY(2px);
             box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+        }
+        #btn-mute {
+            padding: 8px 14px;
+            font-size: 14px;
+            margin: 0;
+            background-color: #6c5ce7;
+            border-bottom: 3px solid #4834d4;
         }
         .btn-damy { background-color: var(--damy-color); border-bottom: 4px solid var(--damy-dark); }
         .btn-panowie { background-color: var(--panowie-color); border-bottom: 4px solid var(--panowie-dark); }
@@ -227,7 +242,6 @@
         .pawn-damy { background-color: var(--damy-color); }
         .pawn-panowie { background-color: var(--panowie-color); }
 
-        /* Gdy oba pionki są na tym samym polu */
         .pawn-damy.shared {
             transform: translate(-75%, -55%) scale(0.85);
             z-index: 3;
@@ -237,7 +251,6 @@
             z-index: 2;
         }
 
-        /* Animacja podskoku pionka */
         .pawn.hopping {
             animation: hop 0.35s ease-in-out;
         }
@@ -302,25 +315,20 @@
         .btn-no { background-color: #e74c3c; border-bottom: 4px solid #c0392b; flex: 1; margin: 0; }
 
         @media (max-width: 560px) {
-            .board-grid {
-                gap: 4px;
-                padding: 8px;
-            }
-            .tile {
-                font-size: 10px;
-            }
-            .pawn {
-                width: 24px;
-                height: 24px;
-                font-size: 13px;
-            }
+            h1 { font-size: 24px; }
+            .board-grid { gap: 4px; padding: 8px; }
+            .tile { font-size: 10px; }
+            .pawn { width: 24px; height: 24px; font-size: 13px; }
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>Damy i Dżentelmeni 👑</h1>
+    <div class="header-bar">
+        <h1>Damy i Dżentelmeni 👑</h1>
+        <button type="button" id="btn-mute" onclick="toggleMute()">🔊 Dźwięk: WŁ</button>
+    </div>
 
     <!-- WIDOK 1: USTAWIENIA -->
     <div id="setup-view" class="active">
@@ -380,79 +388,81 @@
 <script src="WordWoman.js"></script>
 
 <script>
-//dzwięk 5 sekund przed koncem 
-const SoundFX = {
-    ctx: null,
-    muted: false,
+    const SoundFX = {
+        ctx: null,
+        muted: false,
 
-    init() {
-        if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) {
-                this.ctx = new AudioCtx();
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    this.ctx = new AudioCtx();
+                }
             }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        },
+
+        tone({ freq = 440, duration = 0.08, type = 'sine', gain = 0.12, delay = 0 }) {
+            if (this.muted || !this.ctx) return;
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const vol = this.ctx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+
+            vol.gain.setValueAtTime(0.0001, now);
+            vol.gain.exponentialRampToValueAtTime(gain, now + 0.01);
+            vol.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(vol);
+            vol.connect(this.ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        },
+
+        tick(isFinal = false) {
+            this.init();
+            this.tone({
+                freq: isFinal ? 1180 : 920,
+                duration: isFinal ? 0.14 : 0.07,
+                type: 'triangle',
+                gain: isFinal ? 0.22 : 0.16
+            });
+        },
+
+        timeUp() {
+            this.init();
+            this.tone({ freq: 520, duration: 0.16, type: 'sawtooth', gain: 0.14, delay: 0 });
+            this.tone({ freq: 390, duration: 0.28, type: 'sawtooth', gain: 0.14, delay: 0.16 });
+        },
+
+        correct() {
+            this.init();
+            this.tone({ freq: 587, duration: 0.08, type: 'sine', gain: 0.12, delay: 0 });
+            this.tone({ freq: 880, duration: 0.14, type: 'sine', gain: 0.12, delay: 0.07 });
+        },
+
+        wrong() {
+            this.init();
+            this.tone({ freq: 240, duration: 0.16, type: 'triangle', gain: 0.12, delay: 0 });
+        },
+
+        hop() {
+            this.init();
+            this.tone({ freq: 360, duration: 0.07, type: 'sine', gain: 0.09, delay: 0 });
+            this.tone({ freq: 540, duration: 0.09, type: 'sine', gain: 0.09, delay: 0.05 });
         }
-        if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume();
-        }
-    },
+    };
 
-    tone({ freq = 440, duration = 0.08, type = 'sine', gain = 0.12, delay = 0 }) {
-        if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime + delay;
-        const osc = this.ctx.createOscillator();
-        const vol = this.ctx.createGain();
-
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-
-        vol.gain.setValueAtTime(0.0001, now);
-        vol.gain.exponentialRampToValueAtTime(gain, now + 0.01);
-        vol.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-        osc.connect(vol);
-        vol.connect(this.ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + duration + 0.02);
-    },
-
-    tick(isFinal = false) {
-        this.init();
-        // Wyższe, ostrzejsze tyknięcie na samym końcu
-        this.tone({
-            freq: isFinal ? 1180 : 920,
-            duration: isFinal ? 0.14 : 0.07,
-            type: 'triangle',
-            gain: isFinal ? 0.22 : 0.16
-        });
-    },
-
-    timeUp() {
-        this.init();
-        this.tone({ freq: 520, duration: 0.16, type: 'sawtooth', gain: 0.14, delay: 0 });
-        this.tone({ freq: 390, duration: 0.28, type: 'sawtooth', gain: 0.14, delay: 0.16 });
-    },
-
-    correct() {
-        this.init();
-        this.tone({ freq: 587, duration: 0.08, type: 'sine', gain: 0.12, delay: 0 });
-        this.tone({ freq: 880, duration: 0.14, type: 'sine', gain: 0.12, delay: 0.07 });
-    },
-
-    wrong() {
-        this.init();
-        this.tone({ freq: 240, duration: 0.16, type: 'triangle', gain: 0.12, delay: 0 });
-    },
-
-    hop() {
-        this.init();
-        this.tone({ freq: 360, duration: 0.07, type: 'sine', gain: 0.09, delay: 0 });
-        this.tone({ freq: 540, duration: 0.09, type: 'sine', gain: 0.09, delay: 0.05 });
+    function toggleMute() {
+        SoundFX.muted = !SoundFX.muted;
+        document.getElementById('btn-mute').innerText = SoundFX.muted ? '🔇 Dźwięk: WYŁ' : '🔊 Dźwięk: WŁ';
     }
-};
 
-    
     const GOAL = 50;
 
     // Stan gry
@@ -492,7 +502,6 @@ const SoundFX = {
     }
 
     function placePawns() {
-        // Usuń stare pionki
         document.querySelectorAll('.pawn').forEach(el => el.remove());
 
         const posDamy = Math.min(displayedScores.damy, GOAL);
@@ -526,7 +535,6 @@ const SoundFX = {
         const targetDamy = Math.min(scores.damy, GOAL);
         const targetPanowie = Math.min(scores.panowie, GOAL);
 
-        // Jeśli nic się nie zmieniło, po prostu ustaw pionki
         if (displayedScores.damy === targetDamy && displayedScores.panowie === targetPanowie) {
             placePawns();
             return;
@@ -547,11 +555,12 @@ const SoundFX = {
             }
 
             placePawns();
+            SoundFX.hop();
 
             const movedPawn = document.getElementById(`pawn-${movedTeam}`);
             if (movedPawn) {
                 movedPawn.classList.remove('hopping');
-                void movedPawn.offsetWidth; // reset animacji
+                void movedPawn.offsetWidth;
                 movedPawn.classList.add('hopping');
             }
         }, 280);
@@ -565,6 +574,7 @@ const SoundFX = {
     }
 
     function selectTeam(team) {
+        SoundFX.init();
         currentTeam = team;
         document.getElementById('btn-select-damy').classList.remove('selected');
         document.getElementById('btn-select-panowie').classList.remove('selected');
@@ -590,6 +600,7 @@ const SoundFX = {
     }
 
     function startTurn() {
+        SoundFX.init();
         currentRoundScore = 0;
         timeLeft = 60;
         const timerEl = document.getElementById('timer');
@@ -613,7 +624,12 @@ const SoundFX = {
                 timerEl.classList.add('low-time');
             }
 
+            if (timeLeft > 0 && timeLeft <= 5) {
+                SoundFX.tick(timeLeft === 1);
+            }
+
             if (timeLeft <= 0) {
+                SoundFX.timeUp();
                 endTurn();
             }
         }, 1000);
@@ -646,6 +662,9 @@ const SoundFX = {
         if (timeLeft <= 0) return;
         if (isCorrect) {
             currentRoundScore++;
+            SoundFX.correct();
+        } else {
+            SoundFX.wrong();
         }
         showNextWord();
     }
@@ -661,6 +680,7 @@ const SoundFX = {
 
         if (countLast) {
             currentRoundScore++;
+            SoundFX.correct();
         }
 
         scores[currentTeam] += currentRoundScore;
@@ -668,7 +688,6 @@ const SoundFX = {
         showBoard();
     }
 
-    // Inicjalizacja planszy po załadowaniu strony
     initBoard();
 </script>
 </body>
