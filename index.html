@@ -7,31 +7,56 @@
     <style>
         :root {
             --damy-color: #e84393;
+            --damy-dark: #b3266b;
             --panowie-color: #0984e3;
-            --bg-color: #f5f6fa;
-            --text-color: #2f3640;
+            --panowie-dark: #065a9c;
+            --gold: #f1c40f;
+            --gold-dark: #d4ac0d;
+            --felt-bg: #1e4d3b;
+            --card-bg: #fdf8ee;
+            --text-color: #2c241b;
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
+            background-color: var(--felt-bg);
+            /* Subtelna tekstura stołu/sukna do gier */
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+                radial-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 1px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
             color: var(--text-color);
             text-align: center;
             margin: 0;
             padding: 20px;
+            min-height: 100vh;
+            box-sizing: border-box;
         }
 
         .container {
-            max-width: 600px;
+            max-width: 720px;
             margin: 0 auto;
-            background: white;
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            background-color: var(--card-bg);
+            /* Lekka faktura papieru / planszy */
+            background-image: repeating-linear-gradient(
+                45deg,
+                rgba(139, 105, 65, 0.03) 0px,
+                rgba(139, 105, 65, 0.03) 2px,
+                transparent 2px,
+                transparent 8px
+            );
+            padding: 25px;
+            border-radius: 20px;
+            border: 6px solid #c9a96e;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 0 25px rgba(201, 169, 110, 0.25);
         }
 
         h1 {
             margin-top: 0;
+            font-size: 32px;
+            color: #4a3518;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.8);
         }
 
         /* Widoki */
@@ -48,74 +73,247 @@
             font-size: 18px;
             margin: 10px;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             cursor: pointer;
-            transition: 0.3s;
+            transition: transform 0.15s, box-shadow 0.15s;
             font-weight: bold;
             color: white;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
         }
-        .btn-damy { background-color: var(--damy-color); }
-        .btn-panowie{ background-color: var(--panowie-color); }
-        .btn-start { background-color: #44bd32; font-size: 22px; width: 100%; margin: 20px 0 0 0; }
-        .btn-start:disabled { background-color: #7f8fa6; cursor: not-allowed; }
+        button:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+        }
+        .btn-damy { background-color: var(--damy-color); border-bottom: 4px solid var(--damy-dark); }
+        .btn-panowie { background-color: var(--panowie-color); border-bottom: 4px solid var(--panowie-dark); }
+        .btn-start {
+            background-color: #2ecc71;
+            border-bottom: 4px solid #219653;
+            font-size: 22px;
+            width: 100%;
+            margin: 20px 0 0 0;
+        }
+        .btn-start:disabled {
+            background-color: #95a5a6;
+            border-bottom-color: #7f8c8d;
+            cursor: not-allowed;
+        }
 
         .action-btns {
             display: flex;
             justify-content: space-around;
             margin-top: 30px;
+            gap: 15px;
         }
-        .btn-correct { background-color: #4cd137; font-size: 40px; width: 45%; height: 100px; }
-        .btn-wrong { background-color: #e84118; font-size: 40px; width: 45%; height: 100px; }
+        .btn-correct {
+            background-color: #2ecc71;
+            border-bottom: 5px solid #219653;
+            font-size: 40px;
+            width: 48%;
+            height: 100px;
+            margin: 0;
+        }
+        .btn-wrong {
+            background-color: #e74c3c;
+            border-bottom: 5px solid #c0392b;
+            font-size: 40px;
+            width: 48%;
+            height: 100px;
+            margin: 0;
+        }
 
         /* Gra */
         #timer {
-            font-size: 48px;
+            font-size: 52px;
             font-weight: bold;
-            color: #e1b12c;
-            margin: 20px 0;
+            color: #c08c00;
+            margin: 15px 0;
+        }
+        #timer.low-time {
+            color: #e74c3c;
+            animation: pulse 0.8s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
         }
         #word-display {
             font-size: 36px;
             font-weight: bold;
-            margin: 30px 0;
-            min-height: 50px;
-        }
-
-        /* Plansza */
-        .track {
-            background-color: #dcdde1;
-            height: 40px;
-            border-radius: 20px;
-            margin: 20px 0;
-            position: relative;
-        }
-        .pawn {
-            height: 40px;
-            width: 40px;
-            border-radius: 50%;
-            position: absolute;
-            top: 0;
-            transition: left 1s ease-in-out;
+            margin: 25px 0;
+            min-height: 70px;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
+            background: white;
+            border: 3px dashed #c9a96e;
+            border-radius: 14px;
+            padding: 15px;
+        }
+
+        /* Wyniki nad planszą */
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+            font-size: 18px;
             font-weight: bold;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            transform: translateX(-50%);
+        }
+        .score-badge {
+            padding: 8px 18px;
+            border-radius: 20px;
+            color: white;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        }
+        .score-badge.damy { background-color: var(--damy-color); }
+        .score-badge.panowie { background-color: var(--panowie-color); }
+
+        /* Plansza z polami (50 pól: 5 rzędów po 10) */
+        .board-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            background-color: #d9c39e;
+            padding: 12px;
+            border-radius: 14px;
+            border: 4px solid #8c6d3f;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .tile {
+            aspect-ratio: 1 / 1;
+            background-color: #fff8e7;
+            border: 2px solid #c9a96e;
+            border-radius: 8px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #9e845c;
+            box-shadow: 0 2px 0 #b89860;
+        }
+        .tile:nth-child(even) {
+            background-color: #f3e5c8;
+        }
+        .tile.tile-finish {
+            background: linear-gradient(135deg, #ffe066, #f1c40f);
+            border-color: #b7950b;
+            color: #5c4800;
+            font-size: 16px;
+        }
+
+        /* Pionki */
+        .pawn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+            box-shadow: 0 5px 8px rgba(0,0,0,0.35);
+            border: 2px solid white;
+            z-index: 2;
+            pointer-events: none;
         }
         .pawn-damy { background-color: var(--damy-color); }
         .pawn-panowie { background-color: var(--panowie-color); }
-        .score-label {
-            display: flex;
-            justify-content: space-between;
-            font-weight: bold;
-            font-size: 18px;
+
+        /* Gdy oba pionki są na tym samym polu */
+        .pawn-damy.shared {
+            transform: translate(-75%, -55%) scale(0.85);
+            z-index: 3;
+        }
+        .pawn-panowie.shared {
+            transform: translate(-25%, -45%) scale(0.85);
+            z-index: 2;
+        }
+
+        /* Animacja podskoku pionka */
+        .pawn.hopping {
+            animation: hop 0.35s ease-in-out;
+        }
+        @keyframes hop {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -95%) scale(1.22); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        .pawn.shared.hopping {
+            animation: hopShared 0.35s ease-in-out;
+        }
+        @keyframes hopShared {
+            0% { transform: translate(-50%, -50%) scale(0.85); }
+            50% { transform: translate(-50%, -95%) scale(1.08); }
+            100% { transform: translate(-50%, -50%) scale(0.85); }
         }
 
         .selected {
-            border: 4px solid #f1c40f;
-            transform: scale(1.1);
+            border: 4px solid var(--gold);
+            transform: scale(1.08);
+        }
+
+        /* Okno "Zaliczamy ostatnie?" */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-box {
+            background: var(--card-bg);
+            border: 5px solid #c9a96e;
+            border-radius: 18px;
+            padding: 25px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+        .modal-word {
+            font-size: 28px;
+            font-weight: bold;
+            background: white;
+            border: 2px dashed #c9a96e;
+            border-radius: 10px;
+            padding: 12px;
+            margin: 15px 0;
+        }
+        .modal-btns {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        .btn-yes { background-color: #2ecc71; border-bottom: 4px solid #219653; flex: 1; margin: 0; }
+        .btn-no { background-color: #e74c3c; border-bottom: 4px solid #c0392b; flex: 1; margin: 0; }
+
+        @media (max-width: 560px) {
+            .board-grid {
+                gap: 4px;
+                padding: 8px;
+            }
+            .tile {
+                font-size: 10px;
+            }
+            .pawn {
+                width: 24px;
+                height: 24px;
+                font-size: 13px;
+            }
         }
     </style>
 </head>
@@ -130,31 +328,24 @@
         <button id="btn-select-damy" class="btn-damy" onclick="selectTeam('damy')">Damy 👩</button>
         <button id="btn-select-panowie" class="btn-panowie" onclick="selectTeam('panowie')">Dżentelmeni 👨</button>
 
-        <div style="margin-top: 40px;">
+        <div style="margin-top: 35px;">
             <button id="btn-start-game" class="btn-start" onclick="showBoard()" disabled>Rozpocznij grę!</button>
         </div>
     </div>
 
     <!-- WIDOK 2: PLANSZA -->
     <div id="board-view">
-        <h2>Aktualna sytuacja (Cel: 50)</h2>
+        <h2>Plansza Gry (Cel: 50)</h2>
 
-        <div class="score-label">
-            <span style="color: var(--damy-color);">Damy: <span id="score-damy">0</span></span>
-        </div>
-        <div class="track">
-            <div id="pawn-damy" class="pawn pawn-damy" style="left: 0%;">👩</div>
+        <div class="scoreboard">
+            <div class="score-badge damy">👩 Damy: <span id="score-damy">0</span></div>
+            <div class="score-badge panowie">👨 Dżentelmeni: <span id="score-panowie">0</span></div>
         </div>
 
-        <div class="score-label">
-            <span style="color: var(--panowie-color);">Dżentelmeni: <span id="score-panowie">0</span></span>
-        </div>
-        <div class="track">
-            <div id="pawn-panowie" class="pawn pawn-panowie" style="left: 0%;">👨</div>
-        </div>
+        <div id="board-grid" class="board-grid"></div>
 
-        <h3 id="turn-announcement" style="margin-top: 30px;"></h3>
-        <button class="btn-start" onclick="startTurn()">Start Rundy (1 Minuta)</button>
+        <h3 id="turn-announcement" style="margin-top: 25px;"></h3>
+        <button id="btn-start-turn" class="btn-start" onclick="startTurn()">Start Rundy (1 Minuta)</button>
     </div>
 
     <!-- WIDOK 3: GRA -->
@@ -170,21 +361,128 @@
     </div>
 </div>
 
+<!-- Okno pytania o ostatnie hasło -->
+<div id="last-word-modal" class="modal-overlay">
+    <div class="modal-box">
+        <h2>⏰ Czas minął!</h2>
+        <p>Ostatnie hasło:</p>
+        <div id="last-word-text" class="modal-word"></div>
+        <p style="font-weight: bold; font-size: 20px;">Zaliczamy ostatnie?</p>
+        <div class="modal-btns">
+            <button class="btn-no" onclick="resolveLastWord(false)">Nie (0 pkt)</button>
+            <button class="btn-yes" onclick="resolveLastWord(true)">Tak (+1 pkt)</button>
+        </div>
+    </div>
+</div>
+
 <!-- Bazy haseł w osobnych plikach -->
 <script src="WordMan.js"></script>
 <script src="WordWoman.js"></script>
 
 <script>
+    const GOAL = 50;
+
     // Stan gry
     let scores = { damy: 0, panowie: 0 };
+    let displayedScores = { damy: 0, panowie: 0 };
     let currentTeam = null; // 'damy' lub 'panowie'
     let currentRoundScore = 0;
+    let lastWord = '';
     let timerInterval = null;
     let timeLeft = 60;
 
     // Kopie tablic (żeby hasła się nie powtarzały w trakcie gry)
     let availableMensWords = [...haslaMeskie];
     let availableWomensWords = [...haslaDamskie];
+
+    // Budowanie planszy 50 pól (układ węża: 1-10, 20-11, 21-30...)
+    function initBoard() {
+        const grid = document.getElementById('board-grid');
+        grid.innerHTML = '';
+
+        for (let row = 0; row < 5; row++) {
+            const start = row * 10 + 1;
+            const tiles = [];
+            for (let col = 0; col < 10; col++) {
+                tiles.push(start + col);
+            }
+            if (row % 2 === 1) tiles.reverse();
+
+            tiles.forEach(num => {
+                const tile = document.createElement('div');
+                tile.className = 'tile' + (num === GOAL ? ' tile-finish' : '');
+                tile.id = `tile-${num}`;
+                tile.textContent = num === GOAL ? '🏆' : num;
+                grid.appendChild(tile);
+            });
+        }
+    }
+
+    function placePawns() {
+        // Usuń stare pionki
+        document.querySelectorAll('.pawn').forEach(el => el.remove());
+
+        const posDamy = Math.min(displayedScores.damy, GOAL);
+        const posPanowie = Math.min(displayedScores.panowie, GOAL);
+
+        const sameTile = posDamy === posPanowie && posDamy > 0;
+
+        if (posDamy > 0) {
+            const tile = document.getElementById(`tile-${posDamy}`);
+            const pawn = document.createElement('div');
+            pawn.id = 'pawn-damy';
+            pawn.className = 'pawn pawn-damy' + (sameTile ? ' shared' : '');
+            pawn.textContent = '👩';
+            tile.appendChild(pawn);
+        }
+
+        if (posPanowie > 0) {
+            const tile = document.getElementById(`tile-${posPanowie}`);
+            const pawn = document.createElement('div');
+            pawn.id = 'pawn-panowie';
+            pawn.className = 'pawn pawn-panowie' + (sameTile ? ' shared' : '');
+            pawn.textContent = '👨';
+            tile.appendChild(pawn);
+        }
+    }
+
+    function animatePawnMovement() {
+        document.getElementById('score-damy').innerText = scores.damy;
+        document.getElementById('score-panowie').innerText = scores.panowie;
+
+        const targetDamy = Math.min(scores.damy, GOAL);
+        const targetPanowie = Math.min(scores.panowie, GOAL);
+
+        // Jeśli nic się nie zmieniło, po prostu ustaw pionki
+        if (displayedScores.damy === targetDamy && displayedScores.panowie === targetPanowie) {
+            placePawns();
+            return;
+        }
+
+        const stepInterval = setInterval(() => {
+            let movedTeam = null;
+
+            if (displayedScores.damy < targetDamy) {
+                displayedScores.damy++;
+                movedTeam = 'damy';
+            } else if (displayedScores.panowie < targetPanowie) {
+                displayedScores.panowie++;
+                movedTeam = 'panowie';
+            } else {
+                clearInterval(stepInterval);
+                return;
+            }
+
+            placePawns();
+
+            const movedPawn = document.getElementById(`pawn-${movedTeam}`);
+            if (movedPawn) {
+                movedPawn.classList.remove('hopping');
+                void movedPawn.offsetWidth; // reset animacji
+                movedPawn.classList.add('hopping');
+            }
+        }, 280);
+    }
 
     function switchView(viewId) {
         document.getElementById('setup-view').classList.remove('active');
@@ -202,38 +500,28 @@
     }
 
     function showBoard() {
-        updateBoardUI();
+        const startTurnBtn = document.getElementById('btn-start-turn');
 
-        const startTurnBtn = document.querySelector('#board-view .btn-start');
-
-        if (scores.damy >= 50 || scores.panowie >= 50) {
-            const winner = scores.damy >= 50 ? "Damy" : "Dżentelmeni";
+        if (scores.damy >= GOAL || scores.panowie >= GOAL) {
+            const winner = scores.damy >= GOAL ? "Damy" : "Dżentelmeni";
             document.getElementById('turn-announcement').innerHTML = `🏆 KONIEC GRY! WYGRYWAJĄ ${winner.toUpperCase()}! 🏆`;
-            if (startTurnBtn) startTurnBtn.style.display = 'none';
+            startTurnBtn.style.display = 'none';
         } else {
             const teamName = currentTeam === 'damy' ? "👩 Damy" : "👨 Dżentelmeni";
             document.getElementById('turn-announcement').innerText = `Kolej na: ${teamName}`;
-            if (startTurnBtn) startTurnBtn.style.display = '';
+            startTurnBtn.style.display = '';
         }
 
         switchView('board-view');
-    }
-
-    function updateBoardUI() {
-        document.getElementById('score-damy').innerText = scores.damy;
-        document.getElementById('score-panowie').innerText = scores.panowie;
-
-        const posDamy = Math.min(scores.damy, 50) * 2;
-        const posPanowie = Math.min(scores.panowie, 50) * 2;
-
-        document.getElementById('pawn-damy').style.left = posDamy + '%';
-        document.getElementById('pawn-panowie').style.left = posPanowie + '%';
+        animatePawnMovement();
     }
 
     function startTurn() {
         currentRoundScore = 0;
         timeLeft = 60;
-        document.getElementById('timer').innerText = timeLeft;
+        const timerEl = document.getElementById('timer');
+        timerEl.innerText = timeLeft;
+        timerEl.classList.remove('low-time');
 
         const teamDisplay = currentTeam === 'damy'
             ? "Grają Damy 👩 (Zgadują męskie hasła)"
@@ -246,7 +534,11 @@
         clearInterval(timerInterval);
         timerInterval = setInterval(() => {
             timeLeft--;
-            document.getElementById('timer').innerText = timeLeft;
+            timerEl.innerText = timeLeft;
+
+            if (timeLeft <= 10) {
+                timerEl.classList.add('low-time');
+            }
 
             if (timeLeft <= 0) {
                 endTurn();
@@ -273,10 +565,12 @@
         const word = wordList[randomIndex];
         wordList.splice(randomIndex, 1);
 
+        lastWord = word;
         document.getElementById('word-display').innerText = word;
     }
 
     function handleAnswer(isCorrect) {
+        if (timeLeft <= 0) return;
         if (isCorrect) {
             currentRoundScore++;
         }
@@ -285,13 +579,24 @@
 
     function endTurn() {
         clearInterval(timerInterval);
+        document.getElementById('last-word-text').innerText = lastWord;
+        document.getElementById('last-word-modal').classList.add('active');
+    }
+
+    function resolveLastWord(countLast) {
+        document.getElementById('last-word-modal').classList.remove('active');
+
+        if (countLast) {
+            currentRoundScore++;
+        }
 
         scores[currentTeam] += currentRoundScore;
-        alert(`Czas minął! Zdobyte punkty: ${currentRoundScore}`);
-
         currentTeam = currentTeam === 'damy' ? 'panowie' : 'damy';
         showBoard();
     }
+
+    // Inicjalizacja planszy po załadowaniu strony
+    initBoard();
 </script>
 </body>
 </html>
